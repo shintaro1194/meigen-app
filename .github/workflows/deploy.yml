@@ -4,6 +4,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: ["main"]
+  pull_request:
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -32,7 +34,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build
+      # 1. Lint
+      - name: Run Lint
+        run: npm run lint
+
+      # 2. Test
+      - name: Run Test
+        run: npm test -- --runInBand
+
+      # 3. Build
+      - name: Run Build
         run: npm run build
         env:
           GITHUB_PAGES: "true"
@@ -43,6 +54,8 @@ jobs:
           path: ./out
 
   deploy:
+    if: github.event_name != 'pull_request'
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
